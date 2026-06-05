@@ -23,11 +23,11 @@ export function DashboardLayout() {
     <div className="flex h-screen w-full bg-gray-100 font-sans">
       {/* Sidebar */}
       <aside className="flex w-64 flex-col bg-slate-900 text-white">
-        <div className="flex h-16 items-center px-6">
-          <h1 className="text-lg font-bold tracking-wider">SaaS GFM</h1>
+        <div className="flex h-25 items-center px-6">
+          <h1 className="text-6xl font-bold tracking-wider">SaaS GFM</h1>
         </div>
         
-        <nav className="flex-1 space-y-1 px-4 py-4">
+        <nav className="flex-1 space-y-1 overflow-y-auto px-4 py-4">
           {navItems.map((item) => {
             const Icon = item.icon;
             const isActive = location.pathname === item.path;
