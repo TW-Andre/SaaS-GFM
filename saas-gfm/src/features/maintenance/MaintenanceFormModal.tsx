@@ -1,16 +1,19 @@
 import { useState, useEffect } from 'react';
 import { X, Loader2 } from 'lucide-react';
-import { maintenanceService, type CreateMaintenanceDTO } from './maintenanceService';
+import { maintenanceService, type CreateMaintenanceDTO, type MaintenanceLog } from './maintenanceService';
 import { vehiclesService, type Vehicle } from '../vehicles/vehiclesService';
 import { useAuth } from '../../features/auth/AuthContext';
+import { getFriendlyErrorMessage } from '../../utils/errorHandler';
+import toast from 'react-hot-toast';
 
 interface Props {
   isOpen: boolean;
+  logToEdit?: MaintenanceLog | null;
   onClose: () => void;
   onSuccess: () => void;
 }
 
-export function MaintenanceFormModal({ isOpen, onClose, onSuccess }: Props) {
+export function MaintenanceFormModal({ isOpen, logToEdit, onClose, onSuccess }: Props) {
   const { profile } = useAuth();
   const [vehicles, setVehicles] = useState<Vehicle[]>([]);
   const [loading, setLoading] = useState(false);
@@ -31,14 +34,34 @@ export function MaintenanceFormModal({ isOpen, onClose, onSuccess }: Props) {
     }
   }, [isOpen]);
 
+  useEffect(() => {
+    if (logToEdit) {
+      setFormData({
+        vehicle_id: logToEdit.vehicle_id,
+        service_type: logToEdit.service_type,
+        cost: logToEdit.cost.toString(),
+        service_date: logToEdit.service_date,
+        description: logToEdit.description || ''
+      });
+    } else {
+      setFormData({
+        vehicle_id: vehicles.length > 0 ? vehicles[0].id : '',
+        service_type: '',
+        cost: '',
+        service_date: new Date().toISOString().split('T')[0],
+        description: ''
+      });
+    }
+  }, [logToEdit, isOpen, vehicles]);
+
   const loadVehicles = async () => {
     setLoadingVehicles(true);
     try {
       const data = await vehiclesService.getVehicles();
-      // Filtra para exibir apenas veículos ativos ou em manutenção
-      setVehicles(data.filter(v => v.status !== 'inactive'));
-      if (data.length > 0) {
-        setFormData(prev => ({ ...prev, vehicle_id: data[0].id }));
+      
+      setVehicles(data.data.filter(v => v.status !== 'inactive'));
+      if (data.data.length > 0) {
+        setFormData(prev => ({ ...prev, vehicle_id: data.data[0].id }));
       }
     } catch (err) {
       console.error(err);
@@ -67,11 +90,19 @@ export function MaintenanceFormModal({ isOpen, onClose, onSuccess }: Props) {
         description: formData.description
       };
 
-      await maintenanceService.createLog(payload);
+      if (logToEdit) {
+        await maintenanceService.updateLog(logToEdit.id, payload);
+        toast.success('Manutenção atualizada!');
+      } else {
+        await maintenanceService.createLog(payload);
+        toast.success('Manutenção registrada!');
+      }
+      
       onSuccess();
       onClose();
     } catch (err: any) {
-      setError(err.message || 'Erro ao registrar manutenção.');
+      setError(getFriendlyErrorMessage(err));
+      toast.error(err.message || 'Ocorreu um erro. Tente novamente.');
     } finally {
       setLoading(false);
     }
@@ -81,7 +112,9 @@ export function MaintenanceFormModal({ isOpen, onClose, onSuccess }: Props) {
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm">
       <div className="w-full max-w-md rounded-xl bg-white shadow-xl">
         <div className="flex items-center justify-between border-b border-slate-200 px-6 py-4">
-          <h3 className="text-lg font-semibold text-slate-800">Nova Manutenção</h3>
+          <h3 className="text-lg font-semibold text-slate-800">
+            {logToEdit ? 'Editar Manutenção' : 'Nova Manutenção'}
+          </h3>
           <button onClick={onClose} className="text-slate-400 hover:text-slate-600">
             <X size={20} />
           </button>
@@ -180,7 +213,7 @@ export function MaintenanceFormModal({ isOpen, onClose, onSuccess }: Props) {
               className="flex items-center gap-2 rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-blue-700 disabled:opacity-70"
             >
               {loading && <Loader2 size={16} className="animate-spin" />}
-              Salvar Registro
+              {logToEdit ? 'Atualizar Registro' : 'Salvar Registro'}
             </button>
           </div>
         </form>

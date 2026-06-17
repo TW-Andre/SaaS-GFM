@@ -1,15 +1,18 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { X, Loader2 } from 'lucide-react';
-import { vehiclesService, type CreateVehicleDTO } from './vehiclesService';
+import { vehiclesService, type CreateVehicleDTO, type Vehicle } from './vehiclesService';
 import { useAuth } from '../auth/AuthContext';
+import { getFriendlyErrorMessage } from '../../utils/errorHandler';
+import toast from 'react-hot-toast';
 
 interface Props {
   isOpen: boolean;
+  vehicleToEdit?: Vehicle | null;
   onClose: () => void;
   onSuccess: () => void;
 }
 
-export function VehicleFormModal({ isOpen, onClose, onSuccess }: Props) {
+export function VehicleFormModal({ isOpen, vehicleToEdit, onClose, onSuccess }: Props) {
   const { profile } = useAuth();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -21,6 +24,24 @@ export function VehicleFormModal({ isOpen, onClose, onSuccess }: Props) {
     status: 'active' as 'active' | 'maintenance' | 'inactive'
   });
 
+  useEffect(() => {
+    if (vehicleToEdit) {
+      setFormData({
+        plate: vehicleToEdit.plate,
+        model: vehicleToEdit.model,
+        manufacture_year: vehicleToEdit.manufacture_year,
+        status: vehicleToEdit.status
+      });
+    } else {
+      setFormData({
+        plate: '',
+        model: '',
+        manufacture_year: new Date().getFullYear(),
+        status: 'active'
+      });
+    }
+  }, [vehicleToEdit, isOpen]);
+
   if (!isOpen) return null;
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -29,7 +50,7 @@ export function VehicleFormModal({ isOpen, onClose, onSuccess }: Props) {
     setError(null);
 
     try {
-      if (!profile?.company_id) throw new Error("Empresa não vinculada ao perfil.");
+      if (!profile?.company_id) throw new Error("Empresa não vinculada.");
 
       const vehicleData: CreateVehicleDTO = {
         ...formData,
@@ -37,11 +58,19 @@ export function VehicleFormModal({ isOpen, onClose, onSuccess }: Props) {
         plate: formData.plate.toUpperCase()
       };
 
-      await vehiclesService.createVehicle(vehicleData);
-      onSuccess(); // Recarrega a lista e fecha o modal
+      if (vehicleToEdit) {
+        await vehiclesService.updateVehicle(vehicleToEdit.id, vehicleData);
+        toast.success('Veículo atualizado!');
+      } else {
+        await vehiclesService.createVehicle(vehicleData);
+        toast.success('Veículo criado!');
+      }
+      
+      onSuccess();
       onClose();
     } catch (err: any) {
-      setError(err.message || 'Erro ao cadastrar veículo.');
+      setError(getFriendlyErrorMessage(err));
+      toast.error(err.message || 'Ocorreu um erro. Tente novamente.');
     } finally {
       setLoading(false);
     }
@@ -51,7 +80,9 @@ export function VehicleFormModal({ isOpen, onClose, onSuccess }: Props) {
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm">
       <div className="w-full max-w-md rounded-xl bg-white shadow-xl">
         <div className="flex items-center justify-between border-b border-slate-200 px-6 py-4">
-          <h3 className="text-lg font-semibold text-slate-800">Novo Veículo</h3>
+          <h3 className="text-lg font-semibold text-slate-800">
+            {vehicleToEdit ? 'Editar Veículo' : 'Novo Veículo'}
+          </h3>
           <button onClick={onClose} className="text-slate-400 hover:text-slate-600">
             <X size={20} />
           </button>
@@ -132,8 +163,8 @@ export function VehicleFormModal({ isOpen, onClose, onSuccess }: Props) {
               disabled={loading}
               className="flex items-center gap-2 rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-blue-700 disabled:opacity-70"
             >
-              {loading && <Loader2 size={16} className="animate-spin" />}
-              Salvar Veículo
+              {loading ? <Loader2 size={16} className="animate-spin" /> : null}
+              {vehicleToEdit ? 'Salvar Alterações' : 'Salvar Veículo'}
             </button>
           </div>
         </form>

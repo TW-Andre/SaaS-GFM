@@ -39,10 +39,8 @@ export function Dashboard() {
 
   return (
     <div className="flex flex-col gap-6">
-      {/* Cards de Indicadores (KPIs) */}
       <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
         
-        {/* Card 1: Veículos Totais */}
         <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
           <div className="flex items-center justify-between">
             <div>
@@ -58,7 +56,6 @@ export function Dashboard() {
           </p>
         </div>
 
-        {/* Card 2: Em Manutenção */}
         <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
           <div className="flex items-center justify-between">
             <div>
@@ -74,7 +71,6 @@ export function Dashboard() {
           </p>
         </div>
 
-        {/* Card 3: Custos do Mês */}
         <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
           <div className="flex items-center justify-between">
             <div>
@@ -92,7 +88,6 @@ export function Dashboard() {
 
       </div>
 
-      {/* Seção de Atividades Recentes */}
       <div className="rounded-xl border border-slate-200 bg-white shadow-sm">
         <div className="flex items-center gap-2 border-b border-slate-200 px-6 py-4">
           <Activity size={20} className="text-slate-500" />
@@ -107,8 +102,8 @@ export function Dashboard() {
               {metrics.recentLogs.map((log) => (
                 <div key={log.id} className="flex items-center justify-between px-6 py-4 transition-colors hover:bg-slate-50">
                   <div>
-                    <p className="font-medium text-slate-900">{log.service_type}</p>
-                    <p className="text-sm text-slate-500">
+                    <p className="text-start font-medium text-slate-900">{log.service_type}</p>
+                    <p className="text-start text-sm text-slate-500">
                       {log.vehicles.plate} - {log.vehicles.model} • {formatDate(log.service_date)}
                     </p>
                   </div>

@@ -2,6 +2,9 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '../../config/supabase';
 import { Car, Loader2 } from 'lucide-react';
+import { getFriendlyErrorMessage } from '../../utils/errorHandler';
+import toast from 'react-hot-toast';
+import { LoginNotepad } from './LoginNotepad';
 
 export function Login() {
   const navigate = useNavigate();
@@ -14,6 +17,7 @@ export function Login() {
   const [password, setPassword] = useState('');
   const [fullName, setFullName] = useState('');
   const [companyId, setCompanyId] = useState('');
+  const [role, setRole] = useState<'admin' | 'driver'>('driver');
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -22,7 +26,7 @@ export function Login() {
 
     try {
       if (isSignUp) {
-        // Fluxo de Cadastro
+      
         const { error: signUpError } = await supabase.auth.signUp({
           email,
           password,
@@ -30,37 +34,41 @@ export function Login() {
             data: {
               full_name: fullName,
               company_id: companyId,
-              role: 'admin' // Para o MVP, definimos quem se cadastra como admin
+              role: role
             }
           }
         });
         if (signUpError) throw signUpError;
-        alert('Cadastro realizado! Verifique seu e-mail ou faça login (se o auto-confirm estiver ativo no Supabase).');
+        // toast.success('Cadastro realizado! Verifique seu e-mail ou faça login (se o auto-confirm estiver ativo no Supabase).');
+        toast.success('Cadastro realizado! Faça login (auto-confirm está ativo no Supabase).');
         setIsSignUp(false);
       } else {
-        // Fluxo de Login
         const { error: signInError } = await supabase.auth.signInWithPassword({
           email,
           password,
         });
         if (signInError) throw signInError;
-        navigate('/'); // Redireciona para o Dashboard
+        navigate('/');
       }
     } catch (err: any) {
-      setError(err.message || 'Ocorreu um erro na autenticação.');
+      setError(getFriendlyErrorMessage(err));
+      toast.error(err.message || 'Ocorreu um erro. Tente novamente.');
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-slate-50 p-4">
-      <div className="w-full max-w-md rounded-xl bg-white p-8 shadow-lg">
-        <div className="mb-8 flex flex-col items-center justify-center gap-2 text-slate-900">
+    <div className="relative flex min-h-screen items-center justify-center bg-slate-50 p-4">
+
+      {isSignUp && <LoginNotepad />}
+
+      <div className="w-full max-w-md rounded-xl bg-white p-7 shadow-lg">
+        <div className="mb-8 flex flex-col items-center justify-center gap-0 text-slate-900">
           <div className="rounded-full bg-blue-600 p-3 text-white">
             <Car size={32} />
           </div>
-          <h1 className="text-2xl font-bold tracking-tight">GFM SAAS</h1>
+          <h1 className="text-1xl font-bold tracking-tight">GFM SAAS</h1>
           <p className="text-sm text-slate-500">
             {isSignUp ? 'Crie sua conta corporativa' : 'Acesse o painel de gestão'}
           </p>
@@ -72,7 +80,7 @@ export function Login() {
           </div>
         )}
 
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleSubmit} className="space-y-3">
           {isSignUp && (
             <>
               <div>
@@ -95,6 +103,17 @@ export function Login() {
                   onChange={(e) => setCompanyId(e.target.value)}
                   className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
                 />
+              </div>
+              <div>
+                <label className="mb-1 block text-sm font-medium text-slate-700">Tipo de Conta</label>
+                <select
+                  value={role}
+                  onChange={(e) => setRole(e.target.value as 'admin' | 'driver')}
+                  className="w-full rounded-md border border-slate-300 px-3 py-2 outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
+                >
+                  <option value="driver">Motorista</option>
+                  <option value="admin">Administrador</option>
+                </select>
               </div>
             </>
           )}
@@ -131,7 +150,7 @@ export function Login() {
           </button>
         </form>
 
-        <div className="mt-6 text-center text-sm text-slate-500">
+        <div className="mt-2 text-center text-sm text-slate-500">
           {isSignUp ? 'Já tem uma conta?' : 'Sua empresa não está cadastrada?'}
           <button
             type="button"
