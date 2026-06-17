@@ -41,52 +41,49 @@ export function Dashboard() {
     <div className="flex flex-col gap-6">
       <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
         
-        <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-sm font-medium text-slate-500">Frota Total</p>
-              <h3 className="mt-2 text-3xl font-bold text-slate-800">{metrics.totalVehicles}</h3>
-            </div>
-            <div className="rounded-full bg-blue-100 p-3 text-blue-600">
-              <Car size={24} />
-            </div>
-          </div>
-          <p className="mt-4 text-sm text-slate-500">
-            <span className="font-medium text-green-600">{metrics.activeVehicles} ativos</span> na operação
-          </p>
-        </div>
+  <div className="flex items-center rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+    <div className="shrink-0 rounded-full bg-blue-100 p-4 text-blue-600">
+      <Car size={28} />
+    </div>
+    
+    <div className="flex flex-1 flex-col items-center justify-center px-4 text-center">
+      <p className="text-sm font-medium text-slate-500">Frota Total</p>
+      <h3 className="my-1 text-3xl font-bold text-slate-800">{metrics.totalVehicles}</h3>
+      <p className="text-sm text-slate-500">
+        <span className="font-medium text-green-600">{metrics.activeVehicles} ativos</span> na operação
+      </p>
+    </div>
+  </div>
 
-        <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-sm font-medium text-slate-500">Em Manutenção</p>
-              <h3 className="mt-2 text-3xl font-bold text-slate-800">{metrics.maintenanceVehicles}</h3>
-            </div>
-            <div className="rounded-full bg-orange-100 p-3 text-orange-600">
-              <Wrench size={24} />
-            </div>
-          </div>
-          <p className="mt-4 text-sm text-slate-500">
-            Veículos indisponíveis no momento
-          </p>
-        </div>
+  <div className="flex items-center rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+    <div className="shrink-0 rounded-full bg-orange-100 p-4 text-orange-600">
+      <Wrench size={28} />
+    </div>
+    
+    <div className="flex flex-1 flex-col items-center justify-center px-4 text-center">
+      <p className="text-sm font-medium text-slate-500">Em Manutenção</p>
+      <h3 className="my-1 text-3xl font-bold text-slate-800">{metrics.maintenanceVehicles}</h3>
+      <p className="text-sm text-slate-500">
+        Veículos indisponíveis
+      </p>
+    </div>
+  </div>
 
-        <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-sm font-medium text-slate-500">Custos (Mês Atual)</p>
-              <h3 className="mt-2 text-3xl font-bold text-slate-800">{formatCurrency(metrics.currentMonthCost)}</h3>
-            </div>
-            <div className="rounded-full bg-red-100 p-3 text-red-600">
-              <DollarSign size={24} />
-            </div>
-          </div>
-          <p className="mt-4 text-sm text-slate-500">
-            Gasto acumulado em serviços
-          </p>
-        </div>
+  <div className="flex items-center rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+    <div className="shrink-0 rounded-full bg-red-100 p-4 text-red-600">
+      <DollarSign size={28} />
+    </div>
+    
+    <div className="flex flex-1 flex-col items-center justify-center px-4 text-center">
+      <p className="text-sm font-medium text-slate-500">Custos (Mês Atual)</p>
+      <h3 className="my-1 text-3xl font-bold text-slate-800">{formatCurrency(metrics.currentMonthCost)}</h3>
+      <p className="text-sm text-slate-500">
+        Gasto acumulado
+      </p>
+    </div>
+  </div>
 
-      </div>
+</div>
 
       <div className="rounded-xl border border-slate-200 bg-white shadow-sm">
         <div className="flex items-center gap-2 border-b border-slate-200 px-6 py-4">

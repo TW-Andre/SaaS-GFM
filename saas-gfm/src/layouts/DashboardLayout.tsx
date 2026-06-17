@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { Car, Wrench, LayoutDashboard, User as UserIcon, LogOut, Menu, Pin, X } from 'lucide-react';
+import { Car, Wrench, LayoutDashboard, User as UserIcon, LogOut, Menu, X } from 'lucide-react';
 import { useAuth } from '../features/auth/AuthContext';
 import { supabase } from '../config/supabase';
+import { Breadcrumb } from '../components/Breadcrumb';
 
 export function DashboardLayout() {
   const { profile } = useAuth();
@@ -25,8 +26,8 @@ export function DashboardLayout() {
 
   const navItems = [
     { path: '/', label: 'Dashboard', icon: LayoutDashboard },
-    { path: '/vehicles', label: 'Veículos', icon: Car },
-    { path: '/maintenance', label: 'Manutenções', icon: Wrench },
+    { path: '/veiculos', label: 'Veículos', icon: Car },
+    { path: '/manutencoes', label: 'Manutenções', icon: Wrench },
   ];
 
   return (
@@ -54,7 +55,7 @@ export function DashboardLayout() {
         <div className={`flex shrink-0 items-center justify-between px-6 border-b border-slate-800 transition-all duration-300 ${!isExpanded ? 'md:justify-center h-16' : 'h-26'}`}>
           
           <h1 
-            className={`text-6xl font-bold tracking-wider overflow-hidden transition-all duration-300 ${
+            className={`text-5xl font-bold tracking-wider overflow-hidden transition-all duration-300 ${
               !isExpanded ? 'md:w-0 md:opacity-0' : 'w-32'
             }`}
           >
@@ -114,7 +115,7 @@ export function DashboardLayout() {
           
           <div className="flex flex-col gap-2">
             <Link
-              to="/profile"
+              to="/perfil"
               onClick={closeMobileMenu}
               className={`flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium text-slate-300 transition-colors hover:bg-slate-800 hover:text-white ${!isExpanded ? 'md:justify-center' : 'justify-start'}`}
               title={!isExpanded ? 'Meu Perfil' : undefined}
@@ -146,6 +147,7 @@ export function DashboardLayout() {
         `}
       >
         <div className="mx-auto max-w-7xl">
+          <Breadcrumb />
           <Outlet />
         </div>
       </main>

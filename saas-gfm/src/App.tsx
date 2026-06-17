@@ -21,9 +21,9 @@ export default function App() {
           <Route element={<ProtectedRoute />}>
             <Route element={<DashboardLayout />}>
               <Route path="/" element={<Dashboard />} />
-              <Route path="/vehicles" element={<Vehicles />} />
-              <Route path="/maintenance" element={<Maintenance />} />
-              <Route path="/profile" element={<Profile />} />
+              <Route path="/veiculos" element={<Vehicles />} />
+              <Route path="/manutencoes" element={<Maintenance />} />
+              <Route path="/perfil" element={<Profile />} />
             </Route>
           </Route>
         </Routes>
