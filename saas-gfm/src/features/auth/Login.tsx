@@ -68,7 +68,7 @@ export function Login() {
           <div className="rounded-full bg-blue-600 p-3 text-white">
             <Car size={32} />
           </div>
-          <h1 className="text-1xl font-bold tracking-tight">GFM SAAS</h1>
+          <h1 className="text-1xl font-bold tracking-tight">SAAS GFM</h1>
           <p className="text-sm text-slate-500">
             {isSignUp ? 'Crie sua conta corporativa' : 'Acesse o painel de gestão'}
           </p>
